@@ -1,6 +1,38 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import type { DailyPostCountRecord } from '../types';
 
+const formatDbError = (error: { code?: string; message?: string }): string => {
+  const msg = error.message || '';
+  if (
+    (error.code === '42703' || error.code === 'PGRST204') &&
+    msg.toLowerCase().includes('video_count')
+  ) {
+    return 'Database column "video_count" is missing in table "daily_post_counts". Please run the SQL migration from supabase/schema.sql in your Supabase SQL Editor.';
+  }
+  return `[Supabase Error ${error.code || ''}]: ${msg}`;
+};
+
+const validateCounts = (postCount: number, videoCount: number) => {
+  if (!Number.isInteger(postCount) || postCount < 0) {
+    throw new Error('Post count must be a whole number (0 or higher).');
+  }
+  if (!Number.isInteger(videoCount) || videoCount < 0) {
+    throw new Error('Video count must be a whole number (0 or higher).');
+  }
+};
+
+const mapRecord = (item: any): DailyPostCountRecord => ({
+  id: item.id,
+  staffId: item.staff_id || '',
+  staffName: item.staff?.full_name || 'Graphic Designer',
+  postDate: item.post_date,
+  postCount: Number(item.post_count || 0),
+  videoCount: Number(item.video_count || 0),
+  notes: item.notes || '',
+  createdAt: item.created_at,
+  updatedAt: item.updated_at,
+});
+
 export const fetchDailyPostCountsFromDb = async (): Promise<DailyPostCountRecord[]> => {
   if (!isSupabaseConfigured()) {
     return [];
@@ -21,16 +53,7 @@ export const fetchDailyPostCountsFromDb = async (): Promise<DailyPostCountRecord
       return [];
     }
 
-    return data.map((item: any) => ({
-      id: item.id,
-      staffId: item.staff_id || '',
-      staffName: item.staff?.full_name || 'Graphic Designer',
-      postDate: item.post_date,
-      postCount: Number(item.post_count || 0),
-      notes: item.notes || '',
-      createdAt: item.created_at,
-      updatedAt: item.updated_at,
-    }));
+    return data.map(mapRecord);
   } catch (err) {
     console.error('Unexpected error fetching daily post counts:', err);
     return [];
@@ -41,13 +64,12 @@ export const addDailyPostCountToDb = async (record: {
   staffId?: string;
   postDate: string;
   postCount: number;
+  videoCount: number;
   notes?: string;
 }): Promise<DailyPostCountRecord> => {
-  if (record.postCount < 0) {
-    throw new Error('Post count cannot be negative');
-  }
+  validateCounts(record.postCount, record.videoCount);
   if (!record.postDate) {
-    throw new Error('Post date is required');
+    throw new Error('Date is required.');
   }
 
   if (!isSupabaseConfigured()) {
@@ -56,7 +78,7 @@ export const addDailyPostCountToDb = async (record: {
 
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
   if (authErr || !user) {
-    throw new Error('Authentication required to add daily post count.');
+    throw new Error('Authentication required to add daily post & video count.');
   }
 
   let staffIdToUse = record.staffId;
@@ -78,6 +100,7 @@ export const addDailyPostCountToDb = async (record: {
     user_id: user.id,
     post_date: record.postDate,
     post_count: record.postCount,
+    video_count: record.videoCount,
     notes: record.notes ? record.notes.trim() : null,
   };
 
@@ -88,27 +111,19 @@ export const addDailyPostCountToDb = async (record: {
 
   if (error) {
     console.error('Supabase INSERT error (daily_post_counts):', error.message);
-    throw new Error(`[Supabase Error ${error.code || ''}]: ${error.message}`);
+    throw new Error(formatDbError(error));
   }
 
-  return {
-    id: data.id,
-    staffId: data.staff_id || '',
-    staffName: data.staff?.full_name || 'Graphic Designer',
-    postDate: data.post_date,
-    postCount: Number(data.post_count),
-    notes: data.notes || '',
-    createdAt: data.created_at,
-    updatedAt: data.updated_at,
-  };
+  return mapRecord(data);
 };
 
 export const updateDailyPostCountInDb = async (
   id: string,
-  record: { postDate: string; postCount: number; notes?: string }
+  record: { postDate: string; postCount: number; videoCount: number; notes?: string }
 ): Promise<DailyPostCountRecord> => {
-  if (record.postCount < 0) {
-    throw new Error('Post count cannot be negative');
+  validateCounts(record.postCount, record.videoCount);
+  if (!record.postDate) {
+    throw new Error('Date is required.');
   }
 
   if (!isSupabaseConfigured()) {
@@ -118,6 +133,7 @@ export const updateDailyPostCountInDb = async (
   const payload = {
     post_date: record.postDate,
     post_count: record.postCount,
+    video_count: record.videoCount,
     notes: record.notes ? record.notes.trim() : null,
     updated_at: new Date().toISOString(),
   };
@@ -130,19 +146,10 @@ export const updateDailyPostCountInDb = async (
 
   if (error) {
     console.error('Supabase UPDATE error (daily_post_counts):', error.message);
-    throw new Error(`[Supabase Error ${error.code || ''}]: ${error.message}`);
+    throw new Error(formatDbError(error));
   }
 
-  return {
-    id: data.id,
-    staffId: data.staff_id || '',
-    staffName: data.staff?.full_name || 'Graphic Designer',
-    postDate: data.post_date,
-    postCount: Number(data.post_count),
-    notes: data.notes || '',
-    createdAt: data.created_at,
-    updatedAt: data.updated_at,
-  };
+  return mapRecord(data);
 };
 
 export const deleteDailyPostCountFromDb = async (id: string): Promise<void> => {
@@ -154,6 +161,6 @@ export const deleteDailyPostCountFromDb = async (id: string): Promise<void> => {
 
   if (error) {
     console.error('Supabase DELETE error (daily_post_counts):', error.message);
-    throw new Error(`[Supabase Error ${error.code || ''}]: ${error.message}`);
+    throw new Error(formatDbError(error));
   }
 };

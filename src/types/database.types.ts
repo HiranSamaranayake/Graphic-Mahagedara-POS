@@ -231,6 +231,41 @@ export interface Database {
           updated_at?: string;
         };
       };
+      daily_post_counts: {
+        Row: {
+          id: string;
+          staff_id: string | null;
+          user_id: string | null;
+          post_date: string;
+          post_count: number;
+          video_count: number;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          staff_id?: string | null;
+          user_id?: string | null;
+          post_date?: string;
+          post_count?: number;
+          video_count?: number;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          staff_id?: string | null;
+          user_id?: string | null;
+          post_date?: string;
+          post_count?: number;
+          video_count?: number;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
   };
 }

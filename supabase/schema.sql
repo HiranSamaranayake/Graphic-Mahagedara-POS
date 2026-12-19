@@ -110,18 +110,21 @@ CREATE TABLE IF NOT EXISTS public.salary_payments (
 );
 
 -- ------------------------------------------------------------------------------
--- TABLE 7: DAILY POST COUNTS (NEW)
+-- TABLE 7: DAILY POST COUNTS (POSTS & VIDEOS)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.daily_post_counts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   staff_id UUID REFERENCES public.staff(id) ON DELETE CASCADE,
   user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   post_date DATE NOT NULL DEFAULT CURRENT_DATE,
-  post_count INT NOT NULL CHECK (post_count >= 0),
+  post_count INT NOT NULL DEFAULT 0 CHECK (post_count >= 0),
+  video_count INT NOT NULL DEFAULT 0 CHECK (video_count >= 0),
   notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.daily_post_counts ADD COLUMN IF NOT EXISTS video_count INT NOT NULL DEFAULT 0 CHECK (video_count >= 0);
 
 -- ------------------------------------------------------------------------------
 -- EXPLICIT PRIVILEGE CONFIGURATION

@@ -111,6 +111,7 @@ export interface DailyPostCountRecord {
   staffName?: string;
   postDate: string;
   postCount: number;
+  videoCount: number;
   notes?: string;
   createdAt?: string;
   updatedAt?: string;

@@ -54,3 +54,22 @@ export const formatMonth = (yearMonthStr: string): string => {
     return yearMonthStr;
   }
 };
+
+/**
+ * Returns local calendar date string (YYYY-MM-DD) without UTC shifting.
+ */
+export const getLocalDateString = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+/**
+ * Returns local first day of month string (YYYY-MM-01) without UTC shifting.
+ */
+export const getLocalMonthStartString = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}-01`;
+};
