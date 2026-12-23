@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 import { isSupabaseConfigured } from '../lib/supabase';
+import companyLogo from '../assets/company-logo.png';
 import { Mail, Lock, LogIn, Sparkles, ShieldCheck, AlertCircle } from 'lucide-react';
 
 export const Login: React.FC = () => {
@@ -58,13 +59,12 @@ export const Login: React.FC = () => {
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-8 shadow-2xl relative z-10 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-400 via-teal-500 to-cyan-600 text-white font-black text-2xl shadow-xl shadow-teal-500/25 border border-teal-300 mb-2">
-            GM
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-wider uppercase">
-            GRAPHIC MAHAGEDARA
-          </h1>
-          <p className="text-xs text-teal-600 font-extrabold tracking-wide">
+          <img
+            src={companyLogo}
+            alt="Graphic Mahagedara"
+            className="h-20 w-auto mx-auto object-contain"
+          />
+          <p className="text-xs text-teal-600 font-extrabold tracking-wide pt-1">
             Business Management System
           </p>
         </div>

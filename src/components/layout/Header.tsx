@@ -3,6 +3,7 @@ import { Menu, Bell, Sun, Moon, CheckCircle, ShieldCheck, LogOut, User as UserIc
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import companyLogo from '../../assets/company-logo.png';
 
 export const Header: React.FC = () => {
   const { setMobileMenuOpen, theme, toggleTheme } = useApp();
@@ -46,14 +47,16 @@ export const Header: React.FC = () => {
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="lg:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center text-white font-black text-xs">
-            GM
-          </div>
-          <div>
+          <img
+            src={companyLogo}
+            alt="Graphic Mahagedara"
+            className="lg:hidden h-8 w-auto object-contain"
+          />
+          <div className="hidden lg:block">
             <h2 className="font-black text-sm sm:text-base text-slate-900 tracking-tight leading-tight">
               GRAPHIC MAHAGEDARA
             </h2>
-            <p className="text-[11px] text-teal-600 font-bold hidden sm:block">
+            <p className="text-[11px] text-teal-600 font-bold">
               Business Management System
             </p>
           </div>

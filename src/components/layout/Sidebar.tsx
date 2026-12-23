@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import companyLogo from '../../assets/company-logo.png';
 
 export interface NavItem {
   label: string;
@@ -73,19 +74,13 @@ export const Sidebar: React.FC = () => {
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-slate-200 text-slate-800 shadow-sm">
       {/* Brand Header */}
-      <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 via-teal-500 to-cyan-600 flex items-center justify-center text-white shadow-lg shadow-teal-500/25 font-black text-xl border border-teal-300">
-            GM
-          </div>
-          <div>
-            <span className="block font-black text-sm tracking-wider uppercase text-slate-900 leading-tight">
-              GRAPHIC
-            </span>
-            <span className="block font-extrabold text-xs tracking-widest text-teal-600 leading-tight">
-              MAHAGEDARA
-            </span>
-          </div>
+      <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="flex items-center">
+          <img
+            src={companyLogo}
+            alt="Graphic Mahagedara"
+            className="h-12 w-auto object-contain"
+          />
         </div>
         {/* Mobile close button */}
         <button

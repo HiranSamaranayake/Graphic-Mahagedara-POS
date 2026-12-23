@@ -9,6 +9,7 @@ import { StatCard } from '../components/ui/StatCard';
 import { useApp } from '../context/AppContext';
 import { expenseCategories } from '../components/forms/AddExpenseModal';
 import { formatCurrency, formatDate } from '../utils/formatters';
+import companyLogo from '../assets/company-logo.png';
 import type { DailyIncomeRecord, ExpenseRecord, SalaryRecord } from '../types';
 import {
   FileText,
@@ -384,7 +385,11 @@ export const Reports: React.FC = () => {
     <div className="space-y-8">
       {/* Printable Header Notice */}
       <div className="hidden print:block text-center border-b border-slate-300 pb-4 mb-6">
-        <h1 className="text-2xl font-black uppercase text-slate-900">Graphic Mahagedara</h1>
+        <img
+          src={companyLogo}
+          alt="Graphic Mahagedara"
+          className="h-14 w-auto mx-auto object-contain mb-2"
+        />
         <h2 className="text-lg font-bold text-teal-700">{activeReport}</h2>
         <p className="text-xs text-slate-600">
           Generated Date: {formatDate(new Date().toISOString().split('T')[0])} | Sri Lanka POS System
