@@ -60,3 +60,278 @@
     display: block !important;
   }
 }
+
+/* ==========================================================================
+   Premium Welcome & Login Introduction Animations
+   ========================================================================== */
+@keyframes gm-aurora-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.08);
+    opacity: 0.7;
+  }
+}
+
+@keyframes gm-aurora-drift-reverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(-4%, 3%, 0) scale(0.96);
+    opacity: 0.6;
+  }
+}
+
+@keyframes gm-particle-float {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(0, -56px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes gm-logo-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.86);
+    filter: blur(12px);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes gm-ring-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gm-ring-pulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes gm-light-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gm-line-expand {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes gm-text-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes gm-name-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.94);
+    clip-path: inset(0 0 100% 0);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0 0 0% 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes gm-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes gm-shimmer-text {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes gm-progress-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes gm-progress-glint {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.gm-aurora-1 {
+  animation: gm-aurora-drift 10s ease-in-out infinite;
+}
+
+.gm-aurora-2 {
+  animation: gm-aurora-drift-reverse 12s ease-in-out infinite;
+}
+
+.gm-particle {
+  animation: gm-particle-float var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.gm-logo-reveal {
+  animation: gm-logo-reveal 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gm-ring-spin {
+  animation: gm-ring-spin 9s linear infinite;
+}
+
+.gm-ring-pulse {
+  animation: gm-ring-pulse 3.2s ease-in-out infinite;
+}
+
+.gm-light-sweep {
+  animation: gm-light-sweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.55s both;
+}
+
+.gm-line-expand {
+  animation: gm-line-expand 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.35s) both;
+  transform-origin: center;
+}
+
+.gm-text-rise {
+  animation: gm-text-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
+}
+
+.gm-name-reveal {
+  animation: gm-name-reveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.25s) both;
+}
+
+.gm-fade-in {
+  animation: gm-fade-in 0.7s ease-out var(--delay, 0s) both;
+}
+
+.gm-shimmer-brand {
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #e2f8f7 32%,
+    #5eead4 50%,
+    #e2f8f7 68%,
+    #ffffff 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    gm-text-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both,
+    gm-shimmer-text 4.5s linear 1.1s infinite;
+}
+
+.gm-progress-bar {
+  transform-origin: left center;
+  animation: gm-progress-fill var(--dur, 2.4s) cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
+}
+
+.gm-progress-glint {
+  animation: gm-progress-glint 1.6s ease-in-out infinite;
+}
+
+.gm-grid-overlay {
+  background-image:
+    linear-gradient(rgba(94, 234, 212, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94, 234, 212, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black 35%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-aurora-1,
+  .gm-aurora-2,
+  .gm-particle,
+  .gm-logo-reveal,
+  .gm-ring-spin,
+  .gm-ring-pulse,
+  .gm-light-sweep,
+  .gm-line-expand,
+  .gm-text-rise,
+  .gm-name-reveal,
+  .gm-fade-in,
+  .gm-shimmer-brand,
+  .gm-progress-bar,
+  .gm-progress-glint {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+}

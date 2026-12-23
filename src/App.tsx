@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppProvider } from './context/AppContext';
+import { WelcomeProvider, useWelcome } from './context/WelcomeContext';
+import { CompanyWelcomeOverlay } from './components/welcome/CompanyWelcomeOverlay';
+import { StaffWelcomeOverlay } from './components/welcome/StaffWelcomeOverlay';
+import { isSupabaseConfigured } from './lib/supabase';
 import { MainLayout } from './components/layout/MainLayout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { Dashboard } from './pages/Dashboard';
@@ -16,11 +20,53 @@ import { StaffAccounts } from './pages/StaffAccounts';
 import { DailyPostCount } from './pages/DailyPostCount';
 import { Login } from './pages/Login';
 
+const WelcomeOverlays: React.FC = () => {
+  const { user, loading } = useAuth();
+  const {
+    showCompanyWelcome,
+    staffWelcome,
+    completeCompanyWelcome,
+    completeStaffWelcome,
+    clearStaffWelcome,
+  } = useWelcome();
+
+  const hadUserRef = useRef<boolean>(false);
+
+  // Clear any active staff welcome immediately upon sign-out
+  useEffect(() => {
+    if (user) {
+      hadUserRef.current = true;
+    } else if (hadUserRef.current && !loading) {
+      hadUserRef.current = false;
+      clearStaffWelcome();
+    }
+  }, [user, loading, clearStaffWelcome]);
+
+  const isAuthenticated = !isSupabaseConfigured() || Boolean(user);
+
+  if (staffWelcome.active && isAuthenticated) {
+    return (
+      <StaffWelcomeOverlay
+        key={staffWelcome.runId}
+        onComplete={completeStaffWelcome}
+      />
+    );
+  }
+
+  if (showCompanyWelcome && !staffWelcome.active) {
+    return <CompanyWelcomeOverlay onComplete={completeCompanyWelcome} />;
+  }
+
+  return null;
+};
+
 export const App: React.FC = () => {
   return (
     <AuthProvider>
-      <AppProvider>
-        <Router>
+      <WelcomeProvider>
+        <AppProvider>
+          <WelcomeOverlays />
+          <Router>
           <Routes>
             {/* Public Login Route */}
             <Route path="/login" element={<Login />} />
@@ -142,8 +188,9 @@ export const App: React.FC = () => {
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
-        </Router>
-      </AppProvider>
+          </Router>
+        </AppProvider>
+      </WelcomeProvider>
     </AuthProvider>
   );
 };

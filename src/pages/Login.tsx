@@ -4,6 +4,7 @@ import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
+import { useWelcome } from '../context/WelcomeContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 import companyLogo from '../assets/company-logo.png';
 import { Mail, Lock, LogIn, Sparkles, ShieldCheck, AlertCircle } from 'lucide-react';
@@ -12,6 +13,7 @@ export const Login: React.FC = () => {
   const navigate = useNavigate();
   const { signIn } = useAuth();
   const { addToast } = useApp();
+  const { triggerStaffWelcome } = useWelcome();
 
   const [email, setEmail] = useState('admin@graphicmahagedara.lk');
   const [password, setPassword] = useState('password123');
@@ -35,6 +37,7 @@ export const Login: React.FC = () => {
           message: error,
         });
       } else {
+        triggerStaffWelcome();
         addToast({
           type: 'success',
           title: 'Login Successful',
