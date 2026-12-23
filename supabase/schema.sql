@@ -125,6 +125,7 @@ CREATE TABLE IF NOT EXISTS public.daily_post_counts (
 );
 
 ALTER TABLE public.daily_post_counts ADD COLUMN IF NOT EXISTS video_count INT NOT NULL DEFAULT 0 CHECK (video_count >= 0);
+ALTER TABLE public.daily_post_counts ALTER COLUMN post_count SET DEFAULT 0;
 
 -- ------------------------------------------------------------------------------
 -- EXPLICIT PRIVILEGE CONFIGURATION
@@ -309,3 +310,6 @@ CREATE POLICY "Select daily_post_counts" ON public.daily_post_counts FOR SELECT 
 CREATE POLICY "Insert daily_post_counts" ON public.daily_post_counts FOR INSERT TO authenticated WITH CHECK (public.is_admin() OR (public.is_graphic_designer() AND (user_id = auth.uid() OR staff_id = public.get_my_staff_id())));
 CREATE POLICY "Update daily_post_counts" ON public.daily_post_counts FOR UPDATE TO authenticated USING (public.is_admin() OR (public.is_graphic_designer() AND (user_id = auth.uid() OR staff_id = public.get_my_staff_id()))) WITH CHECK (TRUE);
 CREATE POLICY "Delete daily_post_counts" ON public.daily_post_counts FOR DELETE TO authenticated USING (public.is_admin() OR (public.is_graphic_designer() AND (user_id = auth.uid() OR staff_id = public.get_my_staff_id())));
+
+-- Reload PostgREST schema cache so API picks up schema changes immediately
+NOTIFY pgrst, 'reload schema';
