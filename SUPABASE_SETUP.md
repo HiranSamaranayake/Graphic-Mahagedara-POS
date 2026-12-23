@@ -64,8 +64,8 @@ Admin accounts are managed securely through Supabase Auth. Follow these steps to
 
 ---
 
-## 6. Deploy Edge Function: `create-staff-account`
-Admin Staff login account creation is executed securely via a server-side Supabase Edge Function using `auth.admin.createUser()`.
+## 6. Deploy Edge Functions: `create-staff-account` & `delete-staff-account`
+Admin Staff login account creation and deletion are executed securely via server-side Supabase Edge Functions using `auth.admin.createUser()` and `auth.admin.deleteUser()`.
 
 ### Deployment Instructions:
 1. Install Supabase CLI (if not already installed):
@@ -76,9 +76,10 @@ Admin Staff login account creation is executed securely via a server-side Supaba
    ```bash
    npx supabase link --project-ref your-project-id
    ```
-3. Deploy the Edge Function:
+3. Deploy the Edge Functions:
    ```bash
    npx supabase functions deploy create-staff-account --no-verify-jwt
+   npx supabase functions deploy delete-staff-account --no-verify-jwt
    ```
 4. Verify function secret:
    Supabase automatically injects `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` into deployed Edge Functions. No manual secret configuration is needed.

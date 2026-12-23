@@ -10,6 +10,8 @@ import { supabase } from '../lib/supabase';
 import {
   fetchStaffFromDb,
   addStaffToDb,
+  updateStaffStatusInDb,
+  deleteStaffFromDb,
 } from '../services/staffService';
 import {
   fetchDailyIncomeFromDb,
@@ -46,6 +48,8 @@ interface AppContextType {
   removeToast: (id: string) => void;
   refreshData: () => Promise<void>;
   addStaff: (staff: Omit<StaffMember, 'id' | 'jobsCompleted' | 'revenueGenerated' | 'commission'>) => Promise<void>;
+  updateStaffStatus: (id: string, status: StaffMember['status']) => Promise<void>;
+  deleteStaff: (id: string) => Promise<void>;
   addDailyIncome: (income: Omit<DailyIncomeRecord, 'id' | 'status'>) => Promise<void>;
   updateDailyIncome: (id: string, income: Omit<DailyIncomeRecord, 'id' | 'status'>) => Promise<void>;
   deleteDailyIncome: (id: string) => Promise<void>;
@@ -148,6 +152,48 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       addToast({
         type: 'error',
         title: 'Failed to Add Staff',
+        message: err?.message || 'Database error occurred.',
+      });
+      throw err;
+    }
+  };
+
+  const updateStaffStatus = async (id: string, status: StaffMember['status']) => {
+    try {
+      await updateStaffStatusInDb(id, status);
+      setStaffList((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, status } : s))
+      );
+      addToast({
+        type: 'success',
+        title: 'Staff Status Updated',
+        message: `Staff member marked as ${status}.`,
+      });
+      await refreshData();
+    } catch (err: any) {
+      addToast({
+        type: 'error',
+        title: 'Failed to Update Status',
+        message: err?.message || 'Database error occurred.',
+      });
+      throw err;
+    }
+  };
+
+  const deleteStaff = async (id: string) => {
+    try {
+      await deleteStaffFromDb(id);
+      setStaffList((prev) => prev.filter((s) => s.id !== id));
+      addToast({
+        type: 'info',
+        title: 'Staff Member Deleted',
+        message: 'Staff record removed from directory.',
+      });
+      await refreshData();
+    } catch (err: any) {
+      addToast({
+        type: 'error',
+        title: 'Failed to Delete Staff',
         message: err?.message || 'Database error occurred.',
       });
       throw err;
@@ -390,6 +436,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         removeToast,
         refreshData,
         addStaff,
+        updateStaffStatus,
+        deleteStaff,
         addDailyIncome,
         updateDailyIncome,
         deleteDailyIncome,

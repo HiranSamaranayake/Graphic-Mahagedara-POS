@@ -155,10 +155,85 @@ export const updateStaffStatusInDb = async (
   }
 
   const { error } = await (supabase.from('staff') as any)
-    .update({ status })
+    .update({ status, updated_at: new Date().toISOString() })
     .eq('id', id);
 
   if (error) throw new Error(error.message);
+};
+
+export const deleteStaffFromDb = async (id: string): Promise<void> => {
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase client is not configured.');
+  }
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error('Authentication session required to delete a staff member.');
+  }
+
+  const { error } = await (supabase.from('staff') as any)
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    console.error('Supabase DELETE error (staff):', error);
+    throw new Error(error.message);
+  }
+};
+
+export interface DeleteStaffAccountResponse {
+  success: boolean;
+  message: string;
+  deletedUserId: string;
+  deletedStaffRecord: boolean;
+  staffSyncWarning?: string | null;
+}
+
+export const deleteStaffAccountViaEdgeFn = async (
+  userId: string,
+  deleteStaffRecord = false
+): Promise<DeleteStaffAccountResponse> => {
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase client is not configured.');
+  }
+
+  const { data, error: fnErr } = await supabase.functions.invoke('delete-staff-account', {
+    body: {
+      userId,
+      deleteStaffRecord,
+    },
+  });
+
+  if (fnErr) {
+    let detailedMsg = fnErr.message || 'Failed to call delete-staff-account Edge Function.';
+    const context = (fnErr as { context?: Response }).context;
+    if (context && typeof context.json === 'function') {
+      try {
+        const errBody = await context.json();
+        if (errBody?.error) {
+          detailedMsg = errBody.error;
+        }
+      } catch {
+        // Fallback to fnErr.message
+      }
+    }
+
+    if (
+      detailedMsg.includes('Failed to send a request to the Edge Function') ||
+      detailedMsg.includes('404')
+    ) {
+      throw new Error(
+        'Edge Function "delete-staff-account" is not deployed yet. Please deploy it with: npx supabase functions deploy delete-staff-account'
+      );
+    }
+    throw new Error(detailedMsg);
+  }
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  return data as DeleteStaffAccountResponse;
 };
 
 

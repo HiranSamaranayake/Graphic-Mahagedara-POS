@@ -1,10 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { UserPlus, Shield, UserCheck, AlertCircle, CheckCircle2, Search, RefreshCw, KeyRound, Mail, User, Briefcase } from 'lucide-react';
-import type { UserProfile } from '../context/AuthContext';
+import { useAuth, type UserProfile } from '../context/AuthContext';
+import { useApp } from '../context/AppContext';
+import { deleteStaffAccountViaEdgeFn } from '../services/staffService';
+import { Modal } from '../components/ui/Modal';
+import { Button } from '../components/ui/Button';
+import {
+  UserPlus,
+  Shield,
+  UserCheck,
+  AlertCircle,
+  CheckCircle2,
+  Search,
+  RefreshCw,
+  KeyRound,
+  Mail,
+  User,
+  Briefcase,
+  Trash2,
+  Lock,
+} from 'lucide-react';
 import type { StaffCategory } from '../types';
 
 export const StaffAccounts: React.FC = () => {
+  const { profile: currentUserProfile } = useAuth();
+  const { addToast, refreshData } = useApp();
+
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [creating, setCreating] = useState<boolean>(false);
@@ -19,6 +40,12 @@ export const StaffAccounts: React.FC = () => {
   // Notification states
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // Delete confirmation modal states
+  const [accountToDelete, setAccountToDelete] = useState<UserProfile | null>(null);
+  const [deleteStaffRecord, setDeleteStaffRecord] = useState<boolean>(false);
+  const [deleting, setDeleting] = useState<boolean>(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchProfiles = async () => {
     setLoading(true);
@@ -119,10 +146,62 @@ export const StaffAccounts: React.FC = () => {
       setPassword('');
       setStaffCategory('Call Center Operator');
       await fetchProfiles();
+      await refreshData();
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to create staff login account.');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const openDeleteModal = (target: UserProfile) => {
+    setAccountToDelete(target);
+    setDeleteStaffRecord(false);
+    setDeleteError(null);
+  };
+
+  const closeDeleteModal = () => {
+    if (deleting) return;
+    setAccountToDelete(null);
+    setDeleteStaffRecord(false);
+    setDeleteError(null);
+  };
+
+  const handleConfirmDeleteAccount = async () => {
+    if (!accountToDelete) return;
+    setDeleting(true);
+    setDeleteError(null);
+
+    try {
+      const res = await deleteStaffAccountViaEdgeFn(accountToDelete.id, deleteStaffRecord);
+      setSuccessMsg(res.message);
+      setErrorMsg(null);
+      addToast({
+        type: 'success',
+        title: 'Staff Account Deleted',
+        message: res.message,
+      });
+      if (res.staffSyncWarning) {
+        addToast({
+          type: 'warning',
+          title: 'Staff Directory Sync Warning',
+          message: `Login account was deleted, but syncing the staff directory returned: ${res.staffSyncWarning}`,
+        });
+      }
+      setAccountToDelete(null);
+      setDeleteStaffRecord(false);
+      await fetchProfiles();
+      await refreshData();
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to delete staff account.';
+      setDeleteError(msg);
+      addToast({
+        type: 'error',
+        title: 'Delete Failed',
+        message: msg,
+      });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -321,51 +400,137 @@ export const StaffAccounts: React.FC = () => {
                     <th className="py-3 px-3">Email</th>
                     <th className="py-3 px-3">Role</th>
                     <th className="py-3 px-3">Category</th>
-                    <th className="py-3 px-3 text-right">Status</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs font-medium">
-                  {filteredProfiles.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3 px-3">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-extrabold text-xs">
-                            {p.fullName.charAt(0).toUpperCase()}
+                  {filteredProfiles.map((p) => {
+                    const isProtected = p.role === 'Admin' || p.id === currentUserProfile?.id;
+
+                    return (
+                      <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3 px-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-extrabold text-xs">
+                              {p.fullName.charAt(0).toUpperCase()}
+                            </div>
+                            <span className="font-bold text-slate-900">{p.fullName}</span>
                           </div>
-                          <span className="font-bold text-slate-900">{p.fullName}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 text-slate-600 font-mono text-[11px]">{p.email}</td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ${
-                            p.role === 'Admin'
-                              ? 'bg-teal-50 text-teal-700 border-teal-200'
-                              : 'bg-slate-100 text-slate-700 border-slate-200'
-                          }`}
-                        >
-                          {p.role}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
-                          {p.staffCategory || 'Call Center Operator'}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          Active
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td className="py-3 px-3 text-slate-600 font-mono text-[11px]">{p.email}</td>
+                        <td className="py-3 px-3">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ${
+                              p.role === 'Admin'
+                                ? 'bg-teal-50 text-teal-700 border-teal-200'
+                                : 'bg-slate-100 text-slate-700 border-slate-200'
+                            }`}
+                          >
+                            {p.role}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
+                            {p.staffCategory || 'Call Center Operator'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            Active
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-right">
+                          {isProtected ? (
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-bold"
+                              title="Admin accounts cannot be deleted here"
+                            >
+                              <Lock className="w-3 h-3" />
+                              Protected
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openDeleteModal(p)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 text-[11px] font-bold transition-colors cursor-pointer"
+                              title={`Delete login account for ${p.fullName}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
         </div>
       </div>
+
+      {/* Confirm Delete Staff Account Modal */}
+      <Modal
+        isOpen={Boolean(accountToDelete)}
+        onClose={closeDeleteModal}
+        title="Delete Staff Login Account"
+        subtitle="Permanently revoke system login access for a former staff member"
+      >
+        {accountToDelete && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1.5">
+              <p className="font-extrabold text-sm text-rose-900">
+                Remove {accountToDelete.fullName}?
+              </p>
+              <p className="font-mono text-[11px] text-rose-700">{accountToDelete.email}</p>
+              <p className="pt-1">
+                Their login account will be permanently deleted from Supabase Auth and they will immediately lose access to the system.
+              </p>
+            </div>
+
+            {deleteError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition-colors">
+              <input
+                type="checkbox"
+                checked={deleteStaffRecord}
+                onChange={(e) => setDeleteStaffRecord(e.target.checked)}
+                disabled={deleting}
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+              />
+              <span className="text-xs text-slate-700 leading-relaxed">
+                <strong className="block text-slate-900">
+                  Also permanently delete Staff Directory record &amp; linked salary/post history
+                </strong>
+                Leave unchecked (recommended) to keep historical salary, income, and daily post/video records and mark them as <strong>Inactive</strong>.
+              </span>
+            </label>
+
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+              <Button type="button" variant="ghost" onClick={closeDeleteModal} disabled={deleting}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                onClick={handleConfirmDeleteAccount}
+                isLoading={deleting}
+                icon={<Trash2 className="w-4 h-4" />}
+              >
+                Delete Account
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

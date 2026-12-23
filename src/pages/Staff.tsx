@@ -3,16 +3,52 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { Button } from '../components/ui/Button';
 import { Table, type Column } from '../components/ui/Table';
 import { Badge } from '../components/ui/Badge';
+import { Modal } from '../components/ui/Modal';
 import { AddStaffModal } from '../components/forms/AddStaffModal';
 import { useApp } from '../context/AppContext';
 import type { StaffMember } from '../types';
 import { formatCurrency, formatDate } from '../utils/formatters';
-import { Plus, Phone, Briefcase, Award, TrendingUp, DollarSign } from 'lucide-react';
+import {
+  Plus,
+  Phone,
+  Briefcase,
+  Award,
+  TrendingUp,
+  DollarSign,
+  Trash2,
+  UserX,
+  UserCheck,
+  AlertCircle,
+} from 'lucide-react';
 
 export const Staff: React.FC = () => {
-  const { staffList } = useApp();
+  const { staffList, updateStaffStatus, deleteStaff } = useApp();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'roster' | 'performance'>('roster');
+  const [staffToDelete, setStaffToDelete] = useState<StaffMember | null>(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+  const handleToggleStatus = async (staff: StaffMember) => {
+    const nextStatus = staff.status === 'Active' ? 'Inactive' : 'Active';
+    setUpdatingStatusId(staff.id);
+    try {
+      await updateStaffStatus(staff.id, nextStatus);
+    } finally {
+      setUpdatingStatusId(null);
+    }
+  };
+
+  const handleConfirmDeleteStaff = async () => {
+    if (!staffToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteStaff(staffToDelete.id);
+      setStaffToDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const rosterColumns: Column<StaffMember>[] = [
     {
@@ -83,6 +119,38 @@ export const Staff: React.FC = () => {
       header: 'Status',
       accessor: (row) => (
         <Badge variant={row.status === 'Active' ? 'success' : 'neutral'}>{row.status}</Badge>
+      ),
+    },
+    {
+      header: 'Actions',
+      accessor: (row) => (
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={updatingStatusId === row.id}
+            onClick={() => handleToggleStatus(row)}
+            className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
+              row.status === 'Active'
+                ? 'text-slate-500 hover:text-amber-700 hover:bg-amber-50'
+                : 'text-slate-500 hover:text-emerald-700 hover:bg-emerald-50'
+            }`}
+            title={row.status === 'Active' ? 'Mark as Inactive' : 'Mark as Active'}
+          >
+            {row.status === 'Active' ? (
+              <UserX className="w-4 h-4" />
+            ) : (
+              <UserCheck className="w-4 h-4" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setStaffToDelete(row)}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+            title="Delete Staff Record"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       ),
     },
   ];
@@ -225,6 +293,55 @@ export const Staff: React.FC = () => {
       )}
 
       <AddStaffModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+
+      {/* Confirm Delete Staff Record Modal */}
+      <Modal
+        isOpen={Boolean(staffToDelete)}
+        onClose={() => !isDeleting && setStaffToDelete(null)}
+        title="Delete Staff Member"
+        subtitle="Remove staff record from the directory"
+      >
+        {staffToDelete && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1.5">
+              <p className="font-extrabold text-sm text-rose-900">
+                Permanently delete {staffToDelete.name}?
+              </p>
+              <p>
+                This will also remove their linked <strong>salary payment</strong> and{' '}
+                <strong>daily post/video count</strong> records from the database.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                To keep payroll history, mark them <strong>Inactive</strong> instead. To revoke their login account, delete it from <strong>Staff Accounts</strong>.
+              </span>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setStaffToDelete(null)}
+                disabled={isDeleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                onClick={handleConfirmDeleteStaff}
+                isLoading={isDeleting}
+                icon={<Trash2 className="w-4 h-4" />}
+              >
+                Delete Staff
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };
